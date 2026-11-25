@@ -51,11 +51,9 @@ fi
 tag=${version}
 tag_aliases=${version_aliases[@]}
 
-./build.sh
-
-${DOCKER_CMD} push ${image_name}:${tag}
+./build.sh --push
 
 for tag_alias in ${tag_aliases[@]}; do
-  ${DOCKER_CMD} tag ${image_name}:${tag} metabrainz/mb-solr:${tag_alias}
-  ${DOCKER_CMD} push ${image_name}:${tag_alias}
+  ${DOCKER_CMD} buildx imagetools create \
+    --tag ${image_name}:${tag_alias} ${image_name}:${tag}
 done
