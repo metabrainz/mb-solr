@@ -16,7 +16,7 @@
 # Usage:
 #   $ ./build.sh
 
-set -e -u
+set -e -u -o pipefail
 
 SCRIPT_NAME=$(basename "$0")
 HELP=$(cat <<EOH

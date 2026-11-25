@@ -15,7 +15,7 @@
 # Usage:
 #   $ ./push.sh
 
-set -e -u
+set -e -u -o pipefail
 
 image_name='metabrainz/mb-solr'
 
