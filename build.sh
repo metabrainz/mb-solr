@@ -37,6 +37,8 @@ Options:
 EOH
 )
 
+output_option=''
+
 if [[ $# -eq 0 ]]
 then
   platform_option='--platform linux/arm64,linux/amd64'
@@ -52,6 +54,7 @@ then
 elif [[ $1 =~ --local-platform ]]
 then
   platform_option=''
+  output_option='--load'
 else
   echo >&2 "$SCRIPT_NAME: unknown option: '$1'"
   echo >&2 "Try '$SCRIPT_NAME --help' for usage."
@@ -83,5 +86,6 @@ ${DOCKER_CMD} buildx build \
   --build-arg BUILD_DATE=${timestamp} \
   --build-arg VCS_REF=${vcs_ref} \
   ${platform_option} \
+  ${output_option} \
   --tag ${image_name}:${tag} . \
   2>&1 | tee ./"build-${version}-at-${timestamp}.log"
