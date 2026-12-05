@@ -28,11 +28,8 @@
 
 package org.musicbrainz.search.solrwriter.moxy;
 
-import org.musicbrainz.mmd2.Relation;
-import org.musicbrainz.mmd2.RelationList;
 import org.musicbrainz.mmd2.Url;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class UrlAdapter extends NotUnmarshallableXmlAdapter<UrlAdapter.AdaptedUrl, Url> {
