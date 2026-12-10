@@ -14,13 +14,13 @@
 # It is also called from `push.sh` which is for maintainers only.
 #
 # Usage:
-#   $ ./build.sh
+#   $ ./build.sh [--help] [--local-platform | --push]
 
 set -e -u -o pipefail
 
 SCRIPT_NAME=$(basename "$0")
 HELP=$(cat <<EOH
-Usage: $SCRIPT_NAME [--help] [--local-platform] [--push]
+Usage: $SCRIPT_NAME [--help] [--local-platform | --push]
 
 Options:
   --help                Print this help message
@@ -46,6 +46,8 @@ EOH
 
 platform_option='--platform linux/arm64,linux/amd64'
 output_option=''
+local_platform=false
+push=false
 
 for arg in "$@"
 do
@@ -55,11 +57,12 @@ do
       exit 0 # EX_OK
       ;;
     --local-platform)
+      local_platform=true
       platform_option=''
-      [[ -z $output_option ]] && output_option='--load'
+      output_option='--load'
       ;;
     --push)
-      output_option='--push'
+      push=true
       ;;
     *)
       echo >&2 "$SCRIPT_NAME: unknown option: '$arg'"
@@ -68,6 +71,17 @@ do
       ;;
   esac
 done
+
+if $push
+then
+  if $local_platform
+  then
+    echo >&2 "$SCRIPT_NAME: options '--local-platform' and '--push' are mutually exclusive"
+    echo >&2 "Try '$SCRIPT_NAME --help' for usage."
+    exit 64 # EX_USAGE
+  fi
+  output_option='--push'
+fi
 
 image_name='metabrainz/mb-solr'
 
