@@ -1,4 +1,4 @@
-/* Copyright (c) 2018 MetaBrainz Foundation
+/* Copyright (c) 2026 MetaBrainz Foundation
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -28,12 +28,32 @@
 
 package org.musicbrainz.search.solrwriter.moxy;
 
-import org.musicbrainz.mmd2.Target;
+import org.musicbrainz.mmd2.Url;
 
-public class StringTargetAdapter extends NotUnmarshallableXmlAdapter<String, Target> {
-    @Override
-    public String marshal(Target v) throws Exception {
-        return v.getValue();
+import java.util.List;
+
+public class UrlAdapter extends NotUnmarshallableXmlAdapter<UrlAdapter.AdaptedUrl, Url> {
+
+    public static class AdaptedUrl extends Url {
+        public List<RelationAdapter.AdaptedRelation> relations;
     }
 
+    /**
+     * Call when convert model to json, replaces url in model with adaptedUrl
+     * which does not contain a list of RelationList, instead all relations in each existing
+     * RelationList are merged into a list of relations. We do this because it is not possible to merge
+     * a List of RelationLists into the url using oxml.xml mapping
+     */
+    @Override
+    public AdaptedUrl marshal(Url url) throws Exception {
+        AdaptedUrl adaptedUrl = new AdaptedUrl();
+        adaptedUrl.relations = RelationListUtil.marshal(url.getRelationList());
+
+        //Also need to copy any other elements/attributes we may want to output
+        adaptedUrl.setResource(url.getResource());
+        adaptedUrl.setId(url.getId());
+        adaptedUrl.setScore(url.getScore());
+
+        return adaptedUrl;
+    }
 }

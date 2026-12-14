@@ -10,6 +10,7 @@
                 <xml-element java-attribute="editorList" xml-path="."/>
                 <xml-element java-attribute="placeList" xml-path="."/>
                 <xml-element java-attribute="eventList" xml-path="."/>
+                <xml-element java-attribute="genreList" xml-path="."/>
                 <xml-element java-attribute="areaList" xml-path="."/>
                 <xml-element java-attribute="artistList" xml-path="."/>
                 <xml-element java-attribute="releaseGroupList" xml-path="."/>
@@ -115,6 +116,11 @@
                 <xml-element java-attribute="aliasList" xml-path="."/>
             </java-attributes>
         </java-type>
+        <java-type name="Genre">
+            <java-attributes>
+                <xml-element java-attribute="aliasList" xml-path="."/>
+            </java-attributes>
+        </java-type>
         <java-type name="Instrument">
             <java-attributes>
                 <xml-element java-attribute="tagList" xml-path="."/>
@@ -145,7 +151,9 @@
         </java-type>
         <java-type name="UrlList">
             <java-attributes>
-                <xml-element java-attribute="url" name="urls"/>
+                <xml-element java-attribute="url" name="urls">
+                    <xml-java-type-adapter value="org.musicbrainz.search.solrwriter.moxy.UrlAdapter"/>
+                </xml-element>
             </java-attributes>
         </java-type>
         <java-type name="PuidList">
@@ -155,7 +163,9 @@
         </java-type>
         <java-type name="AreaList">
             <java-attributes>
-                <xml-element java-attribute="area" name="areas"/>
+                <xml-element java-attribute="area" name="areas">
+                    <xml-java-type-adapter value="org.musicbrainz.search.solrwriter.moxy.AreaAdapter"/>
+                </xml-element>
             </java-attributes>
         </java-type>
         <java-type name="PlaceList">
@@ -168,6 +178,11 @@
                 <xml-element java-attribute="event" name="events">
                     <xml-java-type-adapter value="org.musicbrainz.search.solrwriter.moxy.EventAdapter"/>
                 </xml-element>
+            </java-attributes>
+        </java-type>
+        <java-type name="GenreList">
+            <java-attributes>
+                <xml-element java-attribute="genre" name="genres"/>
             </java-attributes>
         </java-type>
         <java-type name="InstrumentList">
@@ -275,11 +290,10 @@
             </java-attributes>
         </java-type>
         <java-type name="Relation">
+            <xml-java-type-adapter value="org.musicbrainz.search.solrwriter.moxy.RelationAdapter"/>
             <java-attributes>
                 <xml-element java-attribute="attributeList" xml-path="."/>
-                <xml-element java-attribute="target">
-                    <xml-java-type-adapter value="org.musicbrainz.search.solrwriter.moxy.StringTargetAdapter"/>
-                </xml-element>
+                <xml-transient java-attribute="target"/>
             </java-attributes>
         </java-type>
         <java-type name="Relation$AttributeList">
