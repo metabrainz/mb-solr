@@ -51,7 +51,7 @@ fi
 tag=${version}
 tag_aliases=${version_aliases[@]}
 
-./build.sh --push
+MB_SOLR_BUILD_FOR_PUSH_SH=1 ./build.sh
 
 for tag_alias in ${tag_aliases[@]}; do
   ${DOCKER_CMD} buildx imagetools create \
