@@ -11,16 +11,19 @@
 #
 # This script is purposed for contributors.
 #
-# It is also called from `push.sh` which is for maintainers only.
+# It is also called from `push.sh` which is for maintainers only:
+# `push.sh` sets the environment variable MB_SOLR_BUILD_FOR_PUSH_SH=1
+# to push the built image with its version tag only (from the build cache),
+# and then pushes version aliases.
 #
 # Usage:
-#   $ ./build.sh
+#   $ ./build.sh [--help] [--local-platform]
 
-set -e -u
+set -e -u -o pipefail
 
 SCRIPT_NAME=$(basename "$0")
 HELP=$(cat <<EOH
-Usage: $SCRIPT_NAME [--help|--local-platform]
+Usage: $SCRIPT_NAME [--help] [--local-platform]
 
 Options:
   --help                Print this help message
@@ -34,28 +37,51 @@ Options:
   Notes:
     For multi-platform builds, there are some prerequisites to the host; see:
     https://docs.docker.com/build/building/multi-platform/
+
+    With the docker-container driver (required for multi-node builders, e.g.
+    to build each platform natively), the image stays in the build cache
+    unless --local-platform is given, so it can't be run.
 EOH
 )
 
-if [[ $# -eq 0 ]]
+platform_option='--platform linux/arm64,linux/amd64'
+output_option=''
+local_platform=false
+# Set by push.sh only (maintainers only)
+push=false
+if [[ ${MB_SOLR_BUILD_FOR_PUSH_SH:-} == 1 ]]
 then
-  platform_option='--platform linux/arm64,linux/amd64'
-elif [[ $# -gt 1 ]]
+  push=true
+fi
+
+for arg in "$@"
+do
+  case "$arg" in
+    -h|--help)
+      echo "$HELP"
+      exit 0 # EX_OK
+      ;;
+    --local-platform)
+      local_platform=true
+      platform_option=''
+      output_option='--load'
+      ;;
+    *)
+      echo >&2 "$SCRIPT_NAME: unknown option: '$arg'"
+      echo >&2 "Try '$SCRIPT_NAME --help' for usage."
+      exit 64 # EX_USAGE
+      ;;
+  esac
+done
+
+if $push
 then
-  echo >&2 "$SCRIPT_NAME: too many arguments"
-  echo >&2 "Try '$SCRIPT_NAME --help' for usage."
-  exit 64 # EX_USAGE
-elif [[ $1 =~ -*h(elp)? ]]
-then
-  echo "$HELP"
-  exit 0 # EX_OK
-elif [[ $1 =~ --local-platform ]]
-then
-  platform_option=''
-else
-  echo >&2 "$SCRIPT_NAME: unknown option: '$1'"
-  echo >&2 "Try '$SCRIPT_NAME --help' for usage."
-  exit 64 # EX_USAGE
+  if $local_platform
+  then
+    echo >&2 "$SCRIPT_NAME: option '--local-platform' can't be used from push.sh"
+    exit 64 # EX_USAGE
+  fi
+  output_option='--push'
 fi
 
 image_name='metabrainz/mb-solr'
@@ -83,5 +109,6 @@ ${DOCKER_CMD} buildx build \
   --build-arg BUILD_DATE=${timestamp} \
   --build-arg VCS_REF=${vcs_ref} \
   ${platform_option} \
+  ${output_option} \
   --tag ${image_name}:${tag} . \
   2>&1 | tee ./"build-${version}-at-${timestamp}.log"
