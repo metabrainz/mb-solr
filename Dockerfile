@@ -1,6 +1,8 @@
 ARG MAVEN_TAG=3.9.16-eclipse-temurin-21
 ARG SOLR_NAME=solr
 ARG SOLR_TAG=10.1.0
+# Java runtime for Solr, see below why it replaces the one of the Solr image
+ARG JAVA_TAG=21-jre-noble
 
 FROM maven:${MAVEN_TAG} AS builder
 
@@ -30,8 +32,11 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn dependency:get -Dartifact=jakarta.activation:jakarta.activation-api:2.1.3 && \
     cp -a /root/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar .
 
+FROM eclipse-temurin:${JAVA_TAG} AS java
+
 FROM ${SOLR_NAME}:${SOLR_TAG}
 ARG SOLR_TAG
+ARG JAVA_TAG
 
 # Resetting value set in the parent image
 USER root
@@ -47,6 +52,14 @@ RUN apt-get update && \
         zstd \
         && \
     rm -rf /var/lib/apt/lists/*
+
+# Run Solr on Java 21, which mb-solr is built and tested with, rather than
+# on Java 25 of the Solr image, which EclipseLink (used by the response
+# writers) doesn't fully support yet.
+RUN rm -rf /opt/java/openjdk
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
+# The Solr image sets JAVA_VERSION to its own (25) Java version
+ENV JAVA_VERSION=
 
 COPY --from=builder --chown=root:root \
      jakarta.activation-api-2.1.3.jar \
@@ -91,6 +104,7 @@ LABEL org.label-schema.build-date="${BUILD_DATE}" \
       org.label-schema.vcs-url="https://github.com/metabrainz/mb-solr.git" \
       org.label-schema.vendor="MetaBrainz Foundation" \
       org.metabrainz.based-on-image="${SOLR_NAME}:${SOLR_TAG}" \
+      org.metabrainz.java-image="eclipse-temurin:${JAVA_TAG}" \
       org.metabrainz.builder-image="maven:${MAVEN_TAG}" \
       org.metabrainz.mb-solr.version="${MB_SOLR_VERSION}"
 
