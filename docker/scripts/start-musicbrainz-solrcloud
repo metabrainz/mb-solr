@@ -23,7 +23,7 @@
 # creates the corresponding collections through API too,
 # and stops Solr.
 # Then, at any run, it starts Solr in SolrCloud mode as normal.
-# Any arguments are passed to the final "solr-fg --cloud" command.
+# Any arguments are passed to the final "solr-fg" command.
 
 set -euo pipefail
 echo "Executing $0" "$@"
@@ -46,4 +46,4 @@ if [[ -f $SOLR_HOME/musicbrainz-solrcloud-first-run ]]; then
     rm "$SOLR_HOME/musicbrainz-solrcloud-first-run"
 fi
 
-exec solr-fg --cloud "$@"
+exec solr-fg "$@"
