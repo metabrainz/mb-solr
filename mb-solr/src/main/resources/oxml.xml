@@ -216,6 +216,7 @@
             </java-attributes>
         </java-type>
         <java-type name="MediumList">
+            <xml-java-type-adapter value="org.musicbrainz.search.solrwriter.moxy.MediumListAdapter"/>
             <java-attributes>
                 <xml-element java-attribute="medium" name="media"/>
             </java-attributes>
