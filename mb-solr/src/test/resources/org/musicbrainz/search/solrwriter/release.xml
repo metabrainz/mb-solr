@@ -17,7 +17,7 @@
             </artist>
         </name-credit>
     </artist-credit>
-    <release-group id="268d91a0-1a7f-4600-bfd4-74d738eb7de4" type="Compilation">
+    <release-group id="268d91a0-1a7f-4600-bfd4-74d738eb7de4" type="Compilation" type-id="dd2a21e1-0c00-3729-a7a0-de60b84eb5d1">
         <primary-type id="f529b476-6e62-324f-b0aa-1f3e33d313fc">Album</primary-type>
         <secondary-type-list>
             <secondary-type id="dd2a21e1-0c00-3729-a7a0-de60b84eb5d1">Compilation</secondary-type>

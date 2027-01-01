@@ -67,7 +67,6 @@
                 <xml-element java-attribute="primaryType" xml-path="."/>
                 <xml-element java-attribute="releaseList" xml-path="."/>
                 <xml-element java-attribute="tagList" xml-path="."/>
-                <xml-transient java-attribute="type"/>
             </java-attributes>
         </java-type>
         <java-type name="Recording">
