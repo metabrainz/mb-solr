@@ -5,6 +5,8 @@
     "release-groups": [
         {
             "id": "268d91a0-1a7f-4600-bfd4-74d738eb7de4",
+            "type": "Compilation",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
             "score": 100,
             "count": 1,
             "title": "Chiptunes = WIN \\m|♥|m/",
